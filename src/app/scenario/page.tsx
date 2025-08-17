@@ -1,10 +1,24 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import ScenarioCard from "@/components/ScenarioCard";
+import scenarioData from "@/data/scenarios.json";
+
 export default function ScenarioPage() {
+  const router = useRouter();
+
+  const handleBeginConversation = () => {
+    // Store scenario ID in localStorage for the chat session
+    localStorage.setItem("currentScenarioId", scenarioData.id);
+    router.push("/chat");
+  };
+
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-3xl font-bold">Scenario Generation</h1>
-      <p className="text-muted-foreground mt-4">
-        Generate custom scenarios for your chatbot interactions.
-      </p>
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <ScenarioCard 
+        scenario={scenarioData} 
+        onBeginConversation={handleBeginConversation}
+      />
     </div>
   );
 }

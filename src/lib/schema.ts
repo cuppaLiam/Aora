@@ -5,25 +5,22 @@ import {
   text,
   integer,
 } from "drizzle-orm/pg-core";
-import { createId } from "@paralleldrive/cuid2";
 
 export const sessions = pgTable("sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
   scenarioId: text("scenario_id").notNull(),
-  status: text("status").default("active").notNull(),
+  status: text("status").default("active"), // active, completed
 });
 
 export const messages = pgTable("messages", {
   id: uuid("id").primaryKey().defaultRandom(),
-  sessionId: uuid("session_id")
-    .references(() => sessions.id, { onDelete: "cascade" })
-    .notNull(),
-  speaker: text("speaker").notNull(),
+  sessionId: uuid("session_id").references(() => sessions.id),
+  speaker: text("speaker").notNull(), // 'user' | 'ai'
   content: text("content").notNull(),
-  comfortScore: integer("comfort_score"),
-  interestScore: integer("interest_score"),
-  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  comfortScore: integer("comfort_score"), // 1-10, only for AI messages
+  interestScore: integer("interest_score"), // 1-10, only for AI messages
+  timestamp: timestamp("timestamp").defaultNow(),
 });
 
 export const scenarios = pgTable("scenarios", {
@@ -34,7 +31,7 @@ export const scenarios = pgTable("scenarios", {
   setting: text("setting").notNull(),
   characterImageUrl: text("character_image_url"),
   systemPrompt: text("system_prompt").notNull(),
-  summary: text("summary"),
+  summary: text("summary").notNull(), // User-facing summary
 });
 
 export type Session = typeof sessions.$inferSelect;
